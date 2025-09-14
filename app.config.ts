@@ -82,6 +82,8 @@ export default {
         backgroundColor: "#ffffff",
       },
     ],
+    "expo-font",
+    "expo-web-browser",
   ],
   experiments: {
     typedRoutes: true,
