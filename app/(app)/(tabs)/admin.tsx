@@ -8,7 +8,7 @@ export default function AdminScreen() {
   if (user?.role !== UserRole.Admin) {
     return (
       <View style={styles.container}>
-        <ThemedText>You don't have access</ThemedText>
+        <ThemedText>You don&apos;t have access</ThemedText>
         <Button
           title="Become an Admin"
           onPress={() =>

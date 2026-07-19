@@ -4,13 +4,7 @@ import { ThemedView } from "@/components/ThemedView";
 import { IconSymbol } from "@/components/ui/IconSymbol";
 import { appleBlue, appleGreen, appleRed } from "@/constants/Colors";
 import { useState } from "react";
-import {
-  Pressable,
-  SafeAreaView,
-  StyleSheet,
-  View,
-  ViewStyle,
-} from "react-native";
+import { Pressable, StyleProp, View, ViewStyle } from "react-native";
 import {
   Directions,
   Gesture,
@@ -18,35 +12,36 @@ import {
   ScrollView,
 } from "react-native-gesture-handler";
 import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeable";
-import Reanimated from "react-native-reanimated";
 import Animated, {
+  AnimatedStyle,
   SharedValue,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
   withTiming,
 } from "react-native-reanimated";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const Box = ({
   style,
   children,
 }: {
-  style?: ViewStyle;
+  // Reanimated 4.5 types useAnimatedStyle as an AnimatedStyle handle, which is
+  // no longer assignable to a plain ViewStyle.
+  style?: StyleProp<AnimatedStyle<ViewStyle>>;
   children?: React.ReactNode;
 }) => {
   return (
     <Animated.View
-      style={
-        StyleSheet.compose(
-          {
-            width: 200,
-            height: 200,
-            backgroundColor: appleBlue,
-            borderRadius: 16,
-          },
-          style
-        ) as ViewStyle
-      }
+      style={[
+        {
+          width: 200,
+          height: 200,
+          backgroundColor: appleBlue,
+          borderRadius: 16,
+        },
+        style,
+      ]}
     >
       {children}
     </Animated.View>
@@ -60,25 +55,25 @@ const PanGestureExample = () => {
 
   const panGesture = Gesture.Pan()
     .onUpdate((e) => {
-      offset.value = {
-        x: e.translationX + start.value.x,
-        y: e.translationY + start.value.y,
-      };
+      offset.set({
+        x: e.translationX + start.get().x,
+        y: e.translationY + start.get().y,
+      });
     })
     .onEnd((e) => {
-      start.value = {
-        x: offset.value.x,
-        y: offset.value.y,
-      };
+      start.set({
+        x: offset.get().x,
+        y: offset.get().y,
+      });
     });
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [
       {
-        translateX: offset.value.x,
+        translateX: offset.get().x,
       },
       {
-        translateY: offset.value.y,
+        translateY: offset.get().y,
       },
     ],
   }));
@@ -103,14 +98,14 @@ const TapGestureExample = () => {
   const tapGesture = Gesture.Tap()
     .maxDuration(250)
     .onBegin((e) => {
-      scale.value = withSpring(1.5);
+      scale.set(withSpring(1.5));
     })
     .onFinalize((e) => {
-      scale.value = withSpring(1);
+      scale.set(withSpring(1));
     });
 
   const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
+    transform: [{ scale: scale.get() }],
   }));
 
   return (
@@ -132,18 +127,18 @@ const LongPressGestureExample = () => {
   const opacity = useSharedValue(1);
 
   const animatedStyles = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
-    opacity: opacity.value,
+    transform: [{ scale: scale.get() }],
+    opacity: opacity.get(),
   }));
 
   const longPressGesture = Gesture.LongPress()
     .onStart(() => {
-      scale.value = withSpring(1.3);
-      opacity.value = withTiming(0.5);
+      scale.set(withSpring(1.3));
+      opacity.set(withTiming(0.5));
     })
     .onFinalize(() => {
-      scale.value = withSpring(1);
-      opacity.value = withTiming(1);
+      scale.set(withSpring(1));
+      opacity.set(withTiming(1));
     });
 
   return (
@@ -164,11 +159,11 @@ const RotationGestureExample = () => {
   const rotation = useSharedValue(0);
 
   const animatedStyles = useAnimatedStyle(() => ({
-    transform: [{ rotateZ: `${rotation.value}rad` }],
+    transform: [{ rotateZ: `${rotation.get()}rad` }],
   }));
 
   const rotationGesture = Gesture.Rotation().onUpdate((e) => {
-    rotation.value = e.rotation;
+    rotation.set(e.rotation);
   });
 
   return (
@@ -190,15 +185,15 @@ const PinchGestureExample = () => {
   const savedScale = useSharedValue(1);
 
   const animatedStyles = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
+    transform: [{ scale: scale.get() }],
   }));
 
   const pinchGesture = Gesture.Pinch()
     .onUpdate((e) => {
-      scale.value = savedScale.value * e.scale;
+      scale.set(savedScale.get() * e.scale);
     })
     .onEnd(() => {
-      savedScale.value = scale.value;
+      savedScale.set(scale.get());
     });
 
   return (
@@ -221,17 +216,17 @@ const FlingGestureExample = () => {
     Gesture.Fling()
       .direction(Directions.RIGHT)
       .onStart((e) => {
-        position.value = withTiming(position.value + 10, { duration: 100 });
+        position.set(withTiming(position.get() + 10, { duration: 100 }));
       }),
     Gesture.Fling()
       .direction(Directions.LEFT)
       .onStart((e) => {
-        position.value = withTiming(position.value - 10, { duration: 100 });
+        position.set(withTiming(position.get() - 10, { duration: 100 }));
       })
   );
 
   const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: position.value }],
+    transform: [{ translateX: position.get() }],
   }));
 
   return (
@@ -258,44 +253,44 @@ const ComposedGesturesExample = () => {
 
   const animatedStyles = useAnimatedStyle(() => ({
     transform: [
-      { scale: scale.value },
-      { rotateZ: `${rotation.value}rad` },
+      { scale: scale.get() },
+      { rotateZ: `${rotation.get()}rad` },
       {
-        translateX: offset.value.x,
+        translateX: offset.get().x,
       },
       {
-        translateY: offset.value.y,
+        translateY: offset.get().y,
       },
     ],
   }));
   const panGesture = Gesture.Pan()
     .onUpdate((e) => {
-      offset.value = {
-        x: e.translationX + start.value.x,
-        y: e.translationY + start.value.y,
-      };
+      offset.set({
+        x: e.translationX + start.get().x,
+        y: e.translationY + start.get().y,
+      });
     })
     .onEnd((e) => {
-      start.value = {
-        x: offset.value.x,
-        y: offset.value.y,
-      };
+      start.set({
+        x: offset.get().x,
+        y: offset.get().y,
+      });
     });
 
   const pinchGesture = Gesture.Pinch()
     .onUpdate((e) => {
-      scale.value = savedScale.value * e.scale;
+      scale.set(savedScale.get() * e.scale);
     })
     .onEnd(() => {
-      savedScale.value = scale.value;
+      savedScale.set(scale.get());
     });
 
   const rotationGesture = Gesture.Rotation()
     .onUpdate((e) => {
-      rotation.value = savedRotation.value + e.rotation;
+      rotation.set(savedRotation.get() + e.rotation);
     })
     .onEnd(() => {
-      savedRotation.value = rotation.value;
+      savedRotation.set(rotation.get());
     });
 
   const composed = Gesture.Simultaneous(
@@ -324,23 +319,23 @@ const RaceGesturesExample = () => {
   const savedRotation = useSharedValue(0);
 
   const animatedStyles = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }, { rotateZ: `${rotation.value}rad` }],
+    transform: [{ scale: scale.get() }, { rotateZ: `${rotation.get()}rad` }],
   }));
 
   const pinchGesture = Gesture.Pinch()
     .onUpdate((e) => {
-      scale.value = savedScale.value * e.scale;
+      scale.set(savedScale.get() * e.scale);
     })
     .onEnd(() => {
-      savedScale.value = scale.value;
+      savedScale.set(scale.get());
     });
 
   const rotationGesture = Gesture.Rotation()
     .onUpdate((e) => {
-      rotation.value = savedRotation.value + e.rotation;
+      rotation.set(savedRotation.get() + e.rotation);
     })
     .onEnd(() => {
-      savedRotation.value = rotation.value;
+      savedRotation.set(rotation.get());
     });
 
   const composed = Gesture.Race(pinchGesture, rotationGesture);
@@ -364,7 +359,7 @@ const SwipeableComponent = () => {
     drag: SharedValue<number>
   ) => {
     const styleAnimation = useAnimatedStyle(() => ({
-      transform: [{ translateX: drag.value + 50 }],
+      transform: [{ translateX: drag.get() + 50 }],
     }));
 
     return (
@@ -390,7 +385,7 @@ const SwipeableComponent = () => {
   };
   const LeftAction = (prog: SharedValue<number>, drag: SharedValue<number>) => {
     const styleAnimation = useAnimatedStyle(() => ({
-      transform: [{ translateX: drag.value - 50 }],
+      transform: [{ translateX: drag.get() - 50 }],
     }));
 
     return (
