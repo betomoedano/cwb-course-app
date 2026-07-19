@@ -84,6 +84,7 @@ export default {
     ],
     "expo-font",
     "expo-web-browser",
+    "expo-status-bar",
   ],
   experiments: {
     typedRoutes: true,

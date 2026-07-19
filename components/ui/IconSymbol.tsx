@@ -3,7 +3,7 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { SymbolWeight } from "expo-symbols";
 import React from "react";
-import { OpaqueColorValue, StyleProp, ViewStyle } from "react-native";
+import { OpaqueColorValue, StyleProp, TextStyle } from "react-native";
 
 // Add your SFSymbol to MaterialIcons mappings here.
 const MAPPING = {
@@ -16,7 +16,9 @@ const MAPPING = {
   "move.3d": "more-vert",
 } as Partial<
   Record<
-    import("expo-symbols").SymbolViewProps["name"],
+    // SymbolViewProps["name"] can also be a per-platform object in SDK 57;
+    // only plain SF Symbol names can key this mapping.
+    Extract<import("expo-symbols").SymbolViewProps["name"], string>,
     React.ComponentProps<typeof MaterialIcons>["name"]
   >
 >;
@@ -37,7 +39,7 @@ export function IconSymbol({
   name: IconSymbolName;
   size?: number;
   color: string | OpaqueColorValue;
-  style?: StyleProp<ViewStyle>;
+  style?: StyleProp<TextStyle>;
   weight?: SymbolWeight;
 }) {
   return (
