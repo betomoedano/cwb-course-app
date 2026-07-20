@@ -1,6 +1,5 @@
 import Button from "@/components/Button";
 import { ThemedText } from "@/components/ThemedText";
-import { ThemedView } from "@/components/ThemedView";
 import { IconSymbol } from "@/components/ui/IconSymbol";
 import { appleBlue, appleGreen, appleRed } from "@/constants/Colors";
 import { useState } from "react";
@@ -222,7 +221,7 @@ const FlingGestureExample = () => {
       .direction(Directions.LEFT)
       .onStart((e) => {
         position.set(withTiming(position.get() - 10, { duration: 100 }));
-      })
+      }),
   );
 
   const animatedStyle = useAnimatedStyle(() => ({
@@ -295,7 +294,7 @@ const ComposedGesturesExample = () => {
 
   const composed = Gesture.Simultaneous(
     pinchGesture,
-    Gesture.Simultaneous(rotationGesture, panGesture)
+    Gesture.Simultaneous(rotationGesture, panGesture),
   );
 
   return (
@@ -356,7 +355,7 @@ const RaceGesturesExample = () => {
 const SwipeableComponent = () => {
   const RightAction = (
     prog: SharedValue<number>,
-    drag: SharedValue<number>
+    drag: SharedValue<number>,
   ) => {
     const styleAnimation = useAnimatedStyle(() => ({
       transform: [{ translateX: drag.get() + 50 }],
